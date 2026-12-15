@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Si le lien est de la forme /post/titre, les fichiers (CSS, JS, images) doivent être cherchés à la racine du site -->
+<script>if (/^\/post\//.test(location.pathname)) document.write('<base href="/">');</script>
+<title>Articles | UBINO Label</title>
+<meta name="description" content="Les articles du label UBINO">
+<link rel="stylesheet" href="articles.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">
+    <img src="ubino-logo-noir.png" alt="Logo UBINO">
+  </div>
+
+  <!-- bouton burger (visible seulement sur téléphone) -->
+  <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <div class="nav-lien" id="menu">
+    <a href="index.html">ACCUEIL</a>
+    <a href="articles.html">ARTICLE</a>
+    <a href="contact.html">CONTACT</a>
+    <a href="apropos.html">A PROPOS</a>
+  </div>
+</nav>
+
+<!-- fond sombre quand le menu est ouvert -->
+<div class="menu-fond" id="menuFond"></div>
+
+
+
+<!-- ===== AFFICHAGE 1 : la liste des articles ===== -->
+<main id="vueListe">
+  <section class="bandeau">
+    <h1>Les <em>articles</em> du label</h1>
+    <p>Lis les articles du label et partage-les : chaque article a son propre lien.</p>
+    <div class="stats">
+      <div><strong id="nbArticles">0</strong><span>articles</span></div>
+      <div><strong id="totalLectures">0</strong><span>lectures</span></div>
+    </div>
+    <div class="zone-btn">
+      <button class="btn" id="btnRedaction" type="button" hidden>Écrire un article</button>
+      <div><button class="lien-admin" id="btnAdmin" type="button">Espace administrateur</button></div>
+    </div>
+  </section>
+
+  <section class="redaction" id="redaction" hidden>
+    <h2>Écrire un article</h2>
+    <form id="formArticle">
+      <label>Titre
+        <input type="text" id="titre" maxlength="120" required>
+      </label>
+      <div class="rang">
+        <label>Ton nom
+          <input type="text" id="auteur" maxlength="40" placeholder="Anonyme">
+        </label>
+        <label>Catégorie
+          <select id="categorie">
+            <option>Actualité</option>
+            <option>Sortie</option>
+            <option>Interview</option>
+            <option>Coulisses</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- NOUVEAU : photos de l'article (plusieurs possibles) -->
+      <label>Photos de l'article (facultatif, jusqu'à 6 — la 1re sert de couverture)
+        <input type="file" id="photo" accept="image/*" multiple>
+      </label>
+      <div class="apercu-photos" id="apercuPhotos" hidden></div>
+
+      <label>Texte de l'article
+        <textarea id="contenu" required></textarea>
+      </label>
+      <div class="boutons">
+        <button class="btn" type="submit">Publier l'article</button>
+        <button class="btn btn--ghost" id="btnAnnuler" type="button">Annuler</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- NOUVEAU : bouton pour rejoindre la chaîne -->
+  <section class="chaine-zone">
+    <a class="chaine" data-chaine href="#" target="_blank" rel="noopener">
+      <span class="chaine__icone"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.400A10 10 0 1 0 12 2Zm0 18.200c-1.500 0-3-.4-4.200-1.200l-.3-.2-3.100.8.8-3-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-1.500-.7-2.500-1.300-3.500-3-.3-.5.300-.5.800-1.500.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.100-.7.300-.7.700-1 1.500-1 2.400.1 1 .5 1.900 1.100 2.700 1.200 1.600 2.700 2.900 4.500 3.600 1.700.6 2.300.7 3.200.5.700-.1 1.700-.7 1.900-1.400.2-.6.200-1.200.2-1.300-.1-.1-.3-.2-.5-.3Z"/></svg></span>
+      <span class="chaine__texte"><strong>Rejoins notre chaîne</strong><small>Reçois chaque nouvel article et les sorties du label en premier</small></span>
+      <span class="chaine__fleche">→</span>
+    </a>
+  </section>
+
+  <section class="liste" id="liste" aria-live="polite"></section>
+</main>
+
+<!-- ===== AFFICHAGE 2 : la page d'un article (quand l'adresse contient ?a=titre-de-larticle) ===== -->
+<main class="page-article" id="vueArticle" hidden>
+  <a class="retour" href="articles.html">← Tous les articles</a>
+
+  <p class="message-page" id="aMessage">Chargement de l'article…</p>
+
+  <article class="article" id="article" hidden>
+    <span class="badge badge--ligne" id="aCategorie"></span>
+    <h1 id="aTitre"></h1>
+    <div class="infos" id="aInfos"></div>
+
+    <figure class="article__couverture" id="aCouverture" hidden>
+      <img alt="">
+    </figure>
+
+    <div class="article__texte" id="aTexte"></div>
+    <div class="galerie" id="aGalerie" hidden></div>
+
+    <div id="aPartage"></div>
+
+    <a class="chaine" data-chaine href="#" target="_blank" rel="noopener">
+        <span class="chaine__icone"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.400A10 10 0 1 0 12 2Zm0 18.200c-1.500 0-3-.4-4.200-1.200l-.3-.2-3.100.8.8-3-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-1.500-.7-2.500-1.300-3.500-3-.3-.5.300-.5.800-1.500.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.100-.7.300-.7.700-1 1.500-1 2.400.1 1 .5 1.900 1.100 2.700 1.200 1.600 2.700 2.900 4.500 3.600 1.700.6 2.300.7 3.200.5.700-.1 1.700-.7 1.900-1.400.2-.6.200-1.200.2-1.300-.1-.1-.3-.2-.5-.3Z"/></svg></span>
+        <span class="chaine__texte"><strong>Rejoins notre chaîne</strong><small>Reçois chaque nouvel article et les sorties du label en premier</small></span>
+        <span class="chaine__fleche">→</span>
+      </a>
+  </article>
+
+  <section class="similaires" id="similaires" hidden>
+    <h2>Articles similaires</h2>
+    <div class="liste liste--similaires" id="listeSimilaires"></div>
+  </section>
+</main>
+
+<!-- NOUVEAU : fenêtre de connexion administrateur (mode en ligne) -->
+<div class="connexion" id="connexion" role="dialog" aria-modal="true" aria-labelledby="connexionTitre" hidden>
+  <form class="connexion__boite" id="formConnexion">
+    <h2 id="connexionTitre">Espace administrateur</h2>
+    <label>E-mail
+      <input type="email" id="adminEmail" autocomplete="username" required>
+    </label>
+    <label>Mot de passe
+      <input type="password" id="adminMdp" autocomplete="current-password" required>
+    </label>
+    <p class="connexion__erreur" id="connexionErreur" role="alert" hidden></p>
+    <div class="boutons">
+      <button class="btn" type="submit">Se connecter</button>
+      <button class="btn btn--ghost" id="connexionAnnuler" type="button">Annuler</button>
+    </div>
+  </form>
+</div>
+
+<footer class="footer">
+  <span class="lueur lueur--a"></span>
+  <span class="lueur lueur--b"></span>
+
+  <div class="footer__conteneur">
+
+    <h2 class="footer__titre">Vos Newsletters</h2>
+    <p class="footer__texte">Reçois nos nouveautés directement dans ta boîte mail.</p>
+
+    <div>
+      <form class="newsletter" id="newsletter">
+        <input type="email" id="email" placeholder="Ton adresse e-mail" aria-label="Adresse e-mail" required>
+        <button type="submit">S'abonner</button>
+      </form>
+      <p class="newsletter__message" id="message" aria-live="polite"></p>
+    </div>
+
+    <nav aria-label="Navigation du pied de page">
+      <ul class="navigation">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="articles.html">Articles</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="apropos.html">À propos</a></li>
+      </ul>
+    </nav>
+
+    <ul class="reseaux">
+      <li><a class="instagram" href="https://www.instagram.com/ubinolabel/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4ZM17.3 6.2a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0ZM21 7.9c-.1-1.600-.4-3-1.600-4.200S16.700 2.100 15.100 2C13.500 2 8.500 2 6.900 2 5.300 2.100 3.900 2.400 2.700 3.700 1.500 4.900 1.200 6.300 1.100 7.900 1 9.500 1 14.500 1.100 16.100c.1 1.600.4 3 1.600 4.200s2.600 1.600 4.200 1.700c1.600.1 6.600.1 8.200 0 1.600-.1 3-.4 4.200-1.600s1.600-2.600 1.700-4.200c.1-1.600.1-6.600 0-8.200ZM19 18.100a3.400 3.400 0 0 1-1.900 1.900c-1.300.5-4.300.4-5.100.4s-3.800.1-5.100-.4A3.400 3.400 0 0 1 5 18.100c-.5-1.300-.4-4.300-.4-5.100s-.1-3.800.4-5.100A3.400 3.400 0 0 1 6.900 6c1.300-.5 4.300-.4 5.100-.4s3.800-.1 5.100.4A3.400 3.400 0 0 1 19 7.900c.5 1.300.4 4.300.4 5.100s.1 3.800-.4 5.100Z"/></svg></a></li>
+      <li><a class="tiktok" href="https://www.tiktok.com/@ubino.label" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M19.600 6.700a4.800 4.800 0 0 1-3.800-4.200V2h-3.500v13.600a2.900 2.900 0 1 1-2-2.800V9.200a6.400 6.400 0 1 0 5.500 6.400V9a8.200 8.200 0 0 0 4.800 1.500V7a4.800 4.800 0 0 1-1-.3Z"/></svg></a></li>
+      <li><a class="facebook" href="https://www.facebook.com/Ubino_Label/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.500 22v-8.200h2.800l.5-3.300h-3.300V8.400c0-.9.400-1.700 1.800-1.700h1.600V3.800s-1.400-.3-2.800-.3c-2.800 0-4.500 1.700-4.500 4.700v2.300H7v3.300h2.600V22h3.900Z"/></svg></a></li>
+      <li><a class="youtube" href="https://www.youtube.com/@ubinolabel" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M22.500 7.200a2.800 2.800 0 0 0-2-2C18.800 4.800 12 4.800 12 4.800s-6.800 0-8.500.4a2.800 2.800 0 0 0-2 2C1.100 8.900 1.100 12 1.100 12s0 3.100.4 4.800a2.800 2.800 0 0 0 2 2c1.700.4 8.500.4 8.500.4s6.800 0 8.500-.4a2.800 2.800 0 0 0 2-2c.4-1.700.4-4.800.4-4.800s0-3.100-.4-4.800ZM9.900 15.100V8.900l5.600 3.100-5.600 3.100Z"/></svg></a></li>
+      <li><a class="whatsapp" href="https://www.whatsapp.com/channel/0029VaCjVBzLCoWy93SY3n3N" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.400A10 10 0 1 0 12 2Zm0 18.200c-1.500 0-3-.4-4.200-1.200l-.3-.2-3.100.8.8-3-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-1.500-.7-2.500-1.300-3.500-3-.3-.5.300-.5.800-1.500.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.100-.7.300-.7.700-1 1.500-1 2.400.1 1 .5 1.900 1.100 2.700 1.200 1.600 2.700 2.900 4.500 3.600 1.700.6 2.300.7 3.200.5.700-.1 1.700-.7 1.900-1.400.2-.6.200-1.200.2-1.300-.1-.1-.3-.2-.5-.3Z"/></svg></a></li>
+    </ul>
+    <div>
+      <div class="footer__trait"></div>
+      <p class="footer__copy">© 2026 UBINO label. Tous droits réservés.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Firebase : base de données en ligne (pour que les liens partagés ouvrent l'article chez tout le monde) chris belesi -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="articles.js"></script>
+
+</body>
+</html>
